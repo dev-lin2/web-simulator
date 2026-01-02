@@ -1,0 +1,165 @@
+import { Preset } from '@engine/core/types';
+
+export const PRESETS: Preset[] = [
+  {
+    id: 'rps-equal',
+    name: 'RPS Equal',
+    mode: 'dominance',
+    seed: 1,
+    world: { width: 1080, height: 1920 },
+    time: { maxSeconds: 20 },
+    render: { showHudDefault: true },
+    teams: [
+      { key: 'rock', label: 'Rock', spawn: { count: 333, pattern: 'random' }, unit: { radius: 6, speed: 60, health: 1 }, visual: { color: '#888' } },
+      { key: 'paper', label: 'Paper', spawn: { count: 333, pattern: 'random' }, unit: { radius: 6, speed: 60, health: 1 }, visual: { color: '#55a' } },
+      { key: 'scissors', label: 'Scissors', spawn: { count: 334, pattern: 'random' }, unit: { radius: 6, speed: 60, health: 1 }, visual: { color: '#a55' } },
+    ],
+    rules: {
+      type: 'dominance', outcome: 'convert',
+      beats: { rock: ['scissors'], paper: ['rock'], scissors: ['paper'] },
+      contactRadiusMultiplier: 1.2, cooldownMs: 200, defaultHealth: 1,
+    },
+  },
+  {
+    id: 'infection-1v999',
+    name: 'Infection 1 vs 999',
+    mode: 'infection',
+    seed: 2,
+    world: { width: 1080, height: 1920 },
+    time: { maxSeconds: 20 },
+    render: { showHudDefault: true },
+    teams: [
+      { key: 'infected', label: 'Infected', spawn: { count: 1, pattern: 'random' }, unit: { radius: 6, speed: 60 }, visual: { color: '#e33' } },
+      { key: 'normal', label: 'Normal', spawn: { count: 999, pattern: 'random' }, unit: { radius: 6, speed: 60 }, visual: { color: '#3ae' } },
+    ],
+    rules: {
+      type: 'infection', infectiousTeamKey: 'infected', infectionChance: 0.15,
+      contactRadiusMultiplier: 1.2, cooldownMs: 200, speedMultiplier: 1,
+    },
+  },
+  // Additional Dominance presets
+  {
+    id: 'rps-uneven',
+    name: 'RPS Uneven 600/300/300',
+    mode: 'dominance',
+    seed: 3,
+    world: { width: 1080, height: 1920 },
+    time: { maxSeconds: 20 },
+    render: { showHudDefault: true },
+    teams: [
+      { key: 'rock', label: 'Rock', spawn: { count: 600, pattern: 'random' }, unit: { radius: 6, speed: 60, health: 1 }, visual: { color: '#888' } },
+      { key: 'paper', label: 'Paper', spawn: { count: 300, pattern: 'random' }, unit: { radius: 6, speed: 60, health: 1 }, visual: { color: '#55a' } },
+      { key: 'scissors', label: 'Scissors', spawn: { count: 300, pattern: 'random' }, unit: { radius: 6, speed: 60, health: 1 }, visual: { color: '#a55' } },
+    ],
+    rules: { type: 'dominance', outcome: 'convert', beats: { rock: ['scissors'], paper: ['rock'], scissors: ['paper'] }, contactRadiusMultiplier: 1.2, cooldownMs: 200, defaultHealth: 1 },
+  },
+  {
+    id: 'rps-fast-scissors',
+    name: 'RPS Fast Scissors',
+    mode: 'dominance',
+    seed: 4,
+    world: { width: 1080, height: 1920 },
+    time: { maxSeconds: 20 },
+    render: { showHudDefault: true },
+    teams: [
+      { key: 'rock', label: 'Rock', spawn: { count: 333, pattern: 'random' }, unit: { radius: 6, speed: 60, health: 1 }, visual: { color: '#888' } },
+      { key: 'paper', label: 'Paper', spawn: { count: 333, pattern: 'random' }, unit: { radius: 6, speed: 60, health: 1 }, visual: { color: '#55a' } },
+      { key: 'scissors', label: 'Scissors', spawn: { count: 334, pattern: 'random' }, unit: { radius: 6, speed: 90, health: 1 }, visual: { color: '#a55' } },
+    ],
+    rules: { type: 'dominance', outcome: 'convert', beats: { rock: ['scissors'], paper: ['rock'], scissors: ['paper'] }, contactRadiusMultiplier: 1.2, cooldownMs: 200, defaultHealth: 1 },
+  },
+  {
+    id: 'rps-big-rock',
+    name: 'RPS Big Rock',
+    mode: 'dominance',
+    seed: 5,
+    world: { width: 1080, height: 1920 },
+    time: { maxSeconds: 20 },
+    render: { showHudDefault: true },
+    teams: [
+      { key: 'rock', label: 'Rock', spawn: { count: 333, pattern: 'random' }, unit: { radius: 9, speed: 60, health: 1 }, visual: { color: '#888' } },
+      { key: 'paper', label: 'Paper', spawn: { count: 333, pattern: 'random' }, unit: { radius: 6, speed: 60, health: 1 }, visual: { color: '#55a' } },
+      { key: 'scissors', label: 'Scissors', spawn: { count: 334, pattern: 'random' }, unit: { radius: 6, speed: 60, health: 1 }, visual: { color: '#a55' } },
+    ],
+    rules: { type: 'dominance', outcome: 'convert', beats: { rock: ['scissors'], paper: ['rock'], scissors: ['paper'] }, contactRadiusMultiplier: 1.2, cooldownMs: 200, defaultHealth: 1 },
+  },
+  {
+    id: 'abcd-cycle',
+    name: '4-Team Cycle',
+    mode: 'dominance',
+    seed: 6,
+    world: { width: 1080, height: 1920 },
+    time: { maxSeconds: 20 },
+    render: { showHudDefault: true },
+    teams: [
+      { key: 'A', label: 'A', spawn: { count: 250, pattern: 'random' }, unit: { radius: 6, speed: 60, health: 1 }, visual: { color: '#e74c3c' } },
+      { key: 'B', label: 'B', spawn: { count: 250, pattern: 'random' }, unit: { radius: 6, speed: 60, health: 1 }, visual: { color: '#3498db' } },
+      { key: 'C', label: 'C', spawn: { count: 250, pattern: 'random' }, unit: { radius: 6, speed: 60, health: 1 }, visual: { color: '#2ecc71' } },
+      { key: 'D', label: 'D', spawn: { count: 250, pattern: 'random' }, unit: { radius: 6, speed: 60, health: 1 }, visual: { color: '#f1c40f' } },
+    ],
+    rules: { type: 'dominance', outcome: 'convert', beats: { A: ['B'], B: ['C'], C: ['D'], D: ['A'] }, contactRadiusMultiplier: 1.2, cooldownMs: 200, defaultHealth: 1 },
+  },
+  {
+    id: 'rps-high-contact',
+    name: 'RPS High Contact',
+    mode: 'dominance',
+    seed: 7,
+    world: { width: 1080, height: 1920 },
+    time: { maxSeconds: 20 },
+    render: { showHudDefault: true },
+    teams: [
+      { key: 'rock', label: 'Rock', spawn: { count: 333, pattern: 'random' }, unit: { radius: 6, speed: 60, health: 1 }, visual: { color: '#888' } },
+      { key: 'paper', label: 'Paper', spawn: { count: 333, pattern: 'random' }, unit: { radius: 6, speed: 60, health: 1 }, visual: { color: '#55a' } },
+      { key: 'scissors', label: 'Scissors', spawn: { count: 334, pattern: 'random' }, unit: { radius: 6, speed: 60, health: 1 }, visual: { color: '#a55' } },
+    ],
+    rules: { type: 'dominance', outcome: 'convert', beats: { rock: ['scissors'], paper: ['rock'], scissors: ['paper'] }, contactRadiusMultiplier: 1.8, cooldownMs: 200, defaultHealth: 1 },
+  },
+  {
+    id: 'rps-long-cooldown',
+    name: 'RPS Long Cooldown',
+    mode: 'dominance',
+    seed: 8,
+    world: { width: 1080, height: 1920 },
+    time: { maxSeconds: 20 },
+    render: { showHudDefault: true },
+    teams: [
+      { key: 'rock', label: 'Rock', spawn: { count: 333, pattern: 'random' }, unit: { radius: 6, speed: 60, health: 1 }, visual: { color: '#888' } },
+      { key: 'paper', label: 'Paper', spawn: { count: 333, pattern: 'random' }, unit: { radius: 6, speed: 60, health: 1 }, visual: { color: '#55a' } },
+      { key: 'scissors', label: 'Scissors', spawn: { count: 334, pattern: 'random' }, unit: { radius: 6, speed: 60, health: 1 }, visual: { color: '#a55' } },
+    ],
+    rules: { type: 'dominance', outcome: 'convert', beats: { rock: ['scissors'], paper: ['rock'], scissors: ['paper'] }, contactRadiusMultiplier: 1.2, cooldownMs: 600, defaultHealth: 1 },
+  },
+  // Infection presets
+  {
+    id: 'infection-50v950',
+    name: 'Infection 50 vs 950',
+    mode: 'infection',
+    seed: 9,
+    world: { width: 1080, height: 1920 },
+    time: { maxSeconds: 20 },
+    render: { showHudDefault: true },
+    teams: [
+      { key: 'infected', label: 'Infected', spawn: { count: 50, pattern: 'random' }, unit: { radius: 6, speed: 60 }, visual: { color: '#e33' } },
+      { key: 'normal', label: 'Normal', spawn: { count: 950, pattern: 'random' }, unit: { radius: 6, speed: 60 }, visual: { color: '#3ae' } },
+    ],
+    rules: { type: 'infection', infectiousTeamKey: 'infected', infectionChance: 0.08, contactRadiusMultiplier: 1.2, cooldownMs: 200, speedMultiplier: 1 },
+  },
+  {
+    id: 'infection-high-chance',
+    name: 'Infection High Chance + Long CD',
+    mode: 'infection',
+    seed: 10,
+    world: { width: 1080, height: 1920 },
+    time: { maxSeconds: 20 },
+    render: { showHudDefault: true },
+    teams: [
+      { key: 'infected', label: 'Infected', spawn: { count: 10, pattern: 'random' }, unit: { radius: 6, speed: 60 }, visual: { color: '#e33' } },
+      { key: 'normal', label: 'Normal', spawn: { count: 990, pattern: 'random' }, unit: { radius: 6, speed: 60 }, visual: { color: '#3ae' } },
+    ],
+    rules: { type: 'infection', infectiousTeamKey: 'infected', infectionChance: 0.4, contactRadiusMultiplier: 1.2, cooldownMs: 600, speedMultiplier: 1 },
+  },
+];
+
+export function getPreset(id: string) {
+  return PRESETS.find(p => p.id === id);
+}
