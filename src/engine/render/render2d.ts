@@ -13,7 +13,43 @@ function getImage(url: string): HTMLImageElement {
 
 export function renderFrame(ctx: CanvasRenderingContext2D, state: SimState, preset: Preset, ui: { showHud: boolean }) {
   const { width, height } = preset.world;
-  ctx.clearRect(0, 0, width, height);
+  // Background
+  const bg = preset.render.background;
+  if (bg?.imageUrl) {
+    const img = getImage(bg.imageUrl);
+    if (img.complete && img.naturalWidth > 0) {
+      // draw image with fit
+      const iw = img.naturalWidth, ih = img.naturalHeight;
+      const targetRatio = width / height;
+      const imgRatio = iw / ih;
+      let dw = width, dh = height, dx = 0, dy = 0;
+      const fit = bg.fit || 'cover';
+      if (fit === 'cover') {
+        if (imgRatio > targetRatio) {
+          // wider image -> height fits, crop width
+          dh = height; dw = dh * imgRatio; dx = (width - dw) / 2; dy = 0;
+        } else {
+          // taller image -> width fits, crop height
+          dw = width; dh = dw / imgRatio; dx = 0; dy = (height - dh) / 2;
+        }
+      } else {
+        // contain
+        if (imgRatio > targetRatio) {
+          dw = width; dh = dw / imgRatio; dx = 0; dy = (height - dh) / 2;
+        } else {
+          dh = height; dw = dh * imgRatio; dx = (width - dw) / 2; dy = 0;
+        }
+      }
+      ctx.clearRect(0, 0, width, height);
+      ctx.drawImage(img, dx, dy, dw, dh);
+    } else {
+      ctx.fillStyle = bg?.color || '#000000';
+      ctx.fillRect(0, 0, width, height);
+    }
+  } else {
+    ctx.fillStyle = bg?.color || '#000000';
+    ctx.fillRect(0, 0, width, height);
+  }
 
   // Units
   for (const u of state.units) {
@@ -38,37 +74,5 @@ export function renderFrame(ctx: CanvasRenderingContext2D, state: SimState, pres
     }
   }
 
-  if (ui.showHud) {
-    ctx.fillStyle = '#ffffff';
-    ctx.strokeStyle = 'rgba(0,0,0,0.5)';
-    ctx.lineWidth = 6;
-    ctx.font = '48px system-ui, sans-serif';
-    const secsLeft = Math.max(0, Math.ceil(preset.time.maxSeconds - state.tMs / 1000));
-    const hud = `Time: ${secsLeft}s  Speed: x${state.speed}`;
-    ctx.strokeText(hud, 24, 60);
-    ctx.fillText(hud, 24, 60);
-
-    let y = 120;
-    for (const t of preset.teams) {
-      const line = `${t.label}: ${state.stats[t.key] ?? 0}`;
-      ctx.strokeText(line, 24, y);
-      ctx.fillText(line, 24, y);
-      y += 48;
-    }
-
-    if (preset.mode === 'infection' && state.metrics?.infectedPercent != null) {
-      const p = Math.round(state.metrics.infectedPercent * 100);
-      const line = `Infected: ${p}%`;
-      ctx.strokeText(line, 24, y);
-      ctx.fillText(line, 24, y);
-      y += 48;
-    }
-
-    if (state.winner) {
-      ctx.font = '72px system-ui, sans-serif';
-      const wText = `Winner: ${state.winner.teamKey} (${state.winner.reason})`;
-      ctx.strokeText(wText, 24, height - 60);
-      ctx.fillText(wText, 24, height - 60);
-    }
-  }
+  // No HUD overlay on mobile canvas per request
 }

@@ -1,33 +1,57 @@
-import { Preset, SimState } from '../core/types';
+import { Preset, SimState, Unit } from '../core/types';
+import { buildGrid, getNearbyIndices } from '../core/grid';
+
+function resolveBounce(A: Unit, B: Unit) {
+  const dx = B.x - A.x;
+  const dy = B.y - A.y;
+  const dist = Math.max(0.0001, Math.hypot(dx, dy));
+  const overlap = (A.radius + B.radius) - dist;
+  if (overlap > 0) {
+    const nx = dx / dist;
+    const ny = dy / dist;
+    const push = overlap / 2;
+    A.x -= nx * push; A.y -= ny * push;
+    B.x += nx * push; B.y += ny * push;
+    const vAn = A.vx * nx + A.vy * ny;
+    const vBn = B.vx * nx + B.vy * ny;
+    const dvnA = vBn - vAn;
+    const dvnB = vAn - vBn;
+    A.vx += dvnA * nx; A.vy += dvnA * ny;
+    B.vx += dvnB * nx; B.vy += dvnB * ny;
+  }
+}
 
 export function applyInfection(state: SimState, preset: Preset, rng: () => number): SimState {
   if (preset.rules.type !== 'infection') return state;
-  const { infectiousTeamKey, infectionChance, contactRadiusMultiplier, cooldownMs, speedMultiplier } = preset.rules;
-
-  // Optional global speed multiplier in infection mode
-  if (speedMultiplier && speedMultiplier !== 1) {
-    for (const u of state.units) {
-      u.vx *= speedMultiplier;
-      u.vy *= speedMultiplier;
-    }
-  }
+  const { infectiousTeamKey, infectionChance, contactRadiusMultiplier, cooldownMs } = preset.rules;
 
   const N = state.units.length;
+  const maxR = Math.max(...state.units.map(u => u.radius), 1);
+  const cellSize = Math.max(24, Math.floor(maxR * 4));
+  const grid = buildGrid(state.units, cellSize);
   for (let i = 0; i < N; i++) {
     const A = state.units[i];
     if (A.teamKey !== infectiousTeamKey) continue;
-    for (let j = 0; j < N; j++) {
+    const nearby = getNearbyIndices(A, grid, cellSize);
+    for (let k = 0; k < nearby.length; k++) {
+      const j = nearby[k];
       if (i === j) continue;
       const B = state.units[j];
       if (B.teamKey === infectiousTeamKey) continue;
       const dx = B.x - A.x, dy = B.y - A.y;
-      const r = (A.radius + B.radius) * contactRadiusMultiplier;
-      if (dx * dx + dy * dy <= r * r) {
+      const distSq = dx * dx + dy * dy;
+      const rSum = A.radius + B.radius;
+      // Only physical touch triggers infection (no contact multiplier)
+      if (distSq <= rSum * rSum) {
         if (state.tMs < A.cooldownUntilMs || state.tMs < B.cooldownUntilMs) continue;
         if (rng() < infectionChance) {
           B.teamKey = infectiousTeamKey;
           A.cooldownUntilMs = state.tMs + cooldownMs;
           B.cooldownUntilMs = state.tMs + cooldownMs;
+        }
+        if (i < j) {
+          resolveBounce(A, B);
+          state.metrics = { ...(state.metrics || {}), collisionsThisTick: (state.metrics?.collisionsThisTick || 0) + 1 };
         }
       }
     }
@@ -42,4 +66,3 @@ export function applyInfection(state: SimState, preset: Preset, rng: () => numbe
   }
   return state;
 }
-

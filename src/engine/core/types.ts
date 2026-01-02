@@ -42,7 +42,7 @@ export interface Preset {
   seed: number;
   world: { width: number; height: number };
   time: { maxSeconds: number };
-  render: { showHudDefault: boolean };
+  render: { showHudDefault: boolean; background?: { color?: string; imageUrl?: string; fit?: 'cover' | 'contain' } };
   teams: TeamConfig[];
   rules: PresetRules;
 }
@@ -65,6 +65,5 @@ export interface SimState {
   units: Unit[];
   stats: Record<string, number>;
   winner?: { teamKey: string; reason: string };
-  metrics?: { infectedPercent?: number };
+  metrics?: { infectedPercent?: number; collisionsThisTick?: number };
 }
-
